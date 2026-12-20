@@ -149,22 +149,23 @@ v1.2.1 matches in three tiers: exact relative path -> component with the same
 game-object name anywhere in the clone -> share the template's component as a
 last resort (cosmetic overlap, never null). The last tier logs a warning.
 
-## 7. Linux specifics
+## 7. Linux (Proton only)
 
-- **Class-init:** upstream Il2CppInterop resolves `Class::Init` by scanning the
-  game binary for MSVC-shaped signatures; the clang-built Linux
-  `GameAssembly.so` never matches and the fallback calls
-  `mono_class_instance_size` instead, segfaulting during chainloader boot. The
-  patched `Il2CppInterop.Runtime.dll` first tries the `il2cpp_class_init` and
-  `il2cpp_runtime_class_init` exports (both part of the standard il2cpp C API),
-  then the original scan. Source: `tools/Il2CppInteropPatcher`.
-- **ICU:** the bundled .NET 6 runtime needs `libicu`; distro updates and
-  Steam's runtime can break the soname resolution, killing the process before
-  BepInEx logs anything. The shipped `run_bepinex.sh` exports
-  `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`, which only affects culture
-  formatting in the mod's .NET runtime (the game is native IL2CPP).
-- **Proton:** the Windows pack plus
-  `WINEDLLOVERRIDES="winhttp.dll=n,b" %command%` avoids all of the above.
+The native-Linux pack was withdrawn. Linux players run the Windows build
+under **Proton** with the same Windows pack:
+
+- Steam -> *Properties* -> **Compatibility** -> force a Proton version.
+- Launch Options: `WINEDLLOVERRIDES="winhttp.dll=n,b" %command%` so Proton
+  loads BepInEx's Doorstop `winhttp.dll` instead of its built-in one.
+- Launch through Steam's Play button; the launch option does not apply when
+  the exe is started directly.
+
+Why native Linux was dropped: the spectator-gate patch uses Windows-build
+offsets (`GameAssembly.so` is a separate compilation with different layouts),
+and upstream Il2CppInterop plus the bundled .NET runtime needed extra
+workarounds (export-based `Class::Init` lookup, `libicu` soname issues) that
+Proton avoids entirely. The patched `Il2CppInterop.Runtime.dll` (source:
+`tools/Il2CppInteropPatcher`) is harmless on Windows and still shipped there.
 
 ## 8. Toolchain
 

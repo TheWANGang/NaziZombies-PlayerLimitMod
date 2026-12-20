@@ -1,10 +1,12 @@
 # Builds the plugin and assembles the GitHub release assets in dist\.
 #
-#   dist\NZMorePlayers-client-win-x64.zip     full Windows / Proton pack
-#   dist\NZMorePlayers-client-linux-x64.zip   full native-Linux pack
-#   dist\hotfix-linux.zip                     native-Linux rescue pack
+#   dist\NZMorePlayers-client-win-x64.zip     full Windows pack
+#                                             (Linux players use this via Proton)
 #   dist\NZMorePlayers-update-<version>.zip   plugin-only update
 #   dist\SHA256SUMS.txt                       checksums for the above
+#
+# The native-Linux pack has been withdrawn - Linux players use the Windows
+# pack under Proton.
 #
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File .\tools\package-release.ps1
@@ -73,8 +75,6 @@ if (-not (Test-Path $dll)) {
 # --- refresh the pack payloads ---------------------------------------------
 $payloadDirs = @(
     "dist\BepInEx-win\BepInEx\plugins",
-    "dist\BepInEx-linux\BepInEx\plugins",
-    "dist\hotfix-linux\BepInEx\plugins",
     "dist\update\BepInEx\plugins"
 )
 foreach ($rel in $payloadDirs) {
@@ -94,6 +94,16 @@ Get-ChildItem $dist -Filter "NZMorePlayers-update-*.zip" |
         Remove-Item $_.FullName -Force
         Write-Host "removed stale $($_.Name)"
     }
+
+# Native-Linux assets were withdrawn - Linux players use the Windows pack
+# through Proton. Drop any leftovers so they cannot be uploaded by mistake.
+foreach ($obsolete in @("NZMorePlayers-client-linux-x64.zip", "hotfix-linux.zip")) {
+    $p = Join-Path $dist $obsolete
+    if (Test-Path $p) {
+        Remove-Item $p -Force
+        Write-Host "removed obsolete $obsolete"
+    }
+}
 
 $hash = (Get-FileHash $dll -Algorithm SHA256).Hash.ToLower()
 Write-Host ""

@@ -1,8 +1,8 @@
 # Releasing
 
-The repo holds source only. The client packs (BepInEx + .NET runtime, ~38 MB
-each) are **not committed**; they are attached to GitHub Releases by the
-scripts in `tools/`.
+The repo holds source only. The client pack (BepInEx + .NET runtime, ~38 MB) is **not committed**; it is
+attached to GitHub Releases by the scripts in `tools/`. Linux players use the
+same Windows pack under Proton; no native-Linux pack is built or shipped.
 
 ## One-time setup
 
@@ -38,9 +38,9 @@ scripts in `tools/`.
    powershell -ExecutionPolicy Bypass -File .\tools\package-release.ps1
    ```
 
-   This builds the plugin (`Release`), copies `NZMorePlayers.dll` into all
-   pack folders (win, linux, hotfix, update), rebuilds the zips, verifies the
-   DLL hash in every zip, and writes `dist/SHA256SUMS.txt`.
+   This builds the plugin (`Release`), copies `NZMorePlayers.dll` into the
+   Windows pack and update folder, rebuilds the zips, verifies the DLL hash in
+   every zip, removes stale/withdrawn assets, and writes `dist/SHA256SUMS.txt`.
 
    Requirements: .NET 6 SDK and Python 3. `plugin/libs/` must already be
    populated (see *Build from source* in the README).
@@ -63,18 +63,18 @@ scripts in `tools/`.
 
    | Asset | Contents |
    |---|---|
-   | `NZMorePlayers-client-win-x64.zip` | full Windows pack (also used by Linux players on Proton) |
-   | `NZMorePlayers-client-linux-x64.zip` | full native-Linux pack |
+   | `NZMorePlayers-client-win-x64.zip` | full Windows pack (also used by Linux players under Proton) |
    | `NZMorePlayers-update-<version>.zip` | `BepInEx/plugins/NZMorePlayers.dll` only (existing installs) |
-   | `hotfix-linux.zip` | native-Linux rescue files |
-   | `SHA256SUMS.txt` | SHA-256 of the four zips |
+   | `SHA256SUMS.txt` | SHA-256 of both zips |
 
    Add `-Repo owner/name` if `origin` is not set, or `-Draft` to review the
    release on GitHub before publishing it.
 
 ## What is intentionally not on GitHub
 
-- `dist/` - built packs and zips (release assets only)
+- `dist/` - built pack and zip (release assets only)
+- native-Linux packs (`client-linux-x64`, `hotfix-linux`) - withdrawn; Linux
+  players use the Windows pack under Proton
 - `plugin/libs/` - reference assemblies generated from the game's IL2CPP
   metadata by BepInEx; not redistributable, rebuilt with
   `tools/setup-libs.ps1`

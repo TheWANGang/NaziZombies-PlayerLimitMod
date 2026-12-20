@@ -41,9 +41,7 @@ if (git -C $root status --porcelain) {
 
 $assets = @(
     "NZMorePlayers-client-win-x64.zip",
-    "NZMorePlayers-client-linux-x64.zip",
     "NZMorePlayers-update-$Version.zip",
-    "hotfix-linux.zip",
     "SHA256SUMS.txt"
 ) | ForEach-Object { Join-Path $dist $_ }
 foreach ($a in $assets) {

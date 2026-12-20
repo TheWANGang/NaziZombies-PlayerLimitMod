@@ -13,6 +13,9 @@ and the maps ship exactly four player bodies - this project fixes both layers.
 > 1.2.2 spectator-gate fix has not yet been confirmed in a full 5+ player
 > match - test 1.2.2 before relying on it. See
 > [Known limitations](#known-limitations).
+>
+> **Linux players:** use **Proton** with the Windows pack - the native Linux
+> mod has been withdrawn. See [Install - Linux (Proton)](#install---linux-proton).
 
 ---
 
@@ -37,13 +40,13 @@ From the [latest release](releases/latest):
 | Asset | Use it for |
 |---|---|
 | `NZMorePlayers-client-win-x64.zip` | Windows, and **Linux players running the game through Proton** |
-| `NZMorePlayers-client-linux-x64.zip` | Linux **native** build only (`Nazi Zombies.x86_64`) - 1-4 players; see note below |
 | `NZMorePlayers-update-<version>.zip` | tiny update for an existing install (replaces `BepInEx\plugins\NZMorePlayers.dll`) |
-| `hotfix-linux.zip` | rescue pack for a native-Linux install that fails to boot |
 | `SHA256SUMS.txt` | checksums for the zips |
 
-The full packs bundle [BepInEx 6.0.0-be.794](https://github.com/BepInEx/BepInEx)
-and its .NET 6 runtime, so there is nothing else to install.
+There is no separate Linux download at this stage - Linux players use the
+Windows pack under Proton. The full pack bundles
+[BepInEx 6.0.0-be.794](https://github.com/BepInEx/BepInEx) and its .NET 6
+runtime, so there is nothing else to install.
 
 ## Install - Windows
 
@@ -51,7 +54,7 @@ and its .NET 6 runtime, so there is nothing else to install.
 2. In Steam: right-click *Nazi Zombies* -> **Manage** -> **Browse local files**.
 3. Extract **everything inside** `NZMorePlayers-client-win-x64.zip` into that
    folder (next to `Nazi Zombies.exe`). Overwrite when asked.
-4. Launch the game normally.
+4. Launch the game through Steam. No launch options are needed on Windows.
 
 Expected in `BepInEx\LogOutput.log`:
 
@@ -65,52 +68,42 @@ The first launch is slow: BepInEx generates its interop assemblies once
 
 ## Install - Linux (Proton)
 
-Most Linux players run the Windows build through Proton. That uses the
-**Windows pack** and one launch option:
+Linux players must run the game through **Proton** with the **Windows pack**.
+The native-Linux mod is not supported at this stage.
 
-1. Close the game and remove any leftovers from earlier native-Linux attempts
-   from the game folder: `BepInEx`, `dotnet`, `winhttp.dll`,
+1. **Force Proton for the game.** Close the game, then in Steam:
+   *Library* -> right-click *Nazi Zombies* -> **Properties** ->
+   **Compatibility** -> tick **Force the use of a specific Steam Play
+   compatibility tool** -> pick a Proton version (e.g. *Proton 9.0* or
+   *Proton Experimental*).
+2. **Remove leftovers from any earlier native-Linux attempt.** In the game
+   folder delete: `BepInEx`, `dotnet`, `winhttp.dll`,
    `doorstop_config.ini`, `.doorstop_version`, `libdoorstop.so`,
    `run_bepinex.sh`, `fix-linux.sh`.
-2. Extract `NZMorePlayers-client-win-x64.zip` into the game folder, next to
-   `Nazi Zombies.exe`.
-3. Steam -> *Nazi Zombies* -> **Properties** -> **Launch Options**:
+3. **Install the Windows pack.** In Steam: right-click *Nazi Zombies* ->
+   **Manage** -> **Browse local files**. Extract **everything inside**
+   `NZMorePlayers-client-win-x64.zip` into that folder (next to
+   `Nazi Zombies.exe`). Overwrite when asked.
+4. **Set the launch options.** *Properties* -> **General** -> **Launch
+   Options**, paste exactly:
 
    ```
    WINEDLLOVERRIDES="winhttp.dll=n,b" %command%
    ```
 
-4. Launch through Steam. The first launch generates interop under Proton and
-   takes a while.
+   This tells Proton to load the mod's `winhttp.dll` (BepInEx's Doorstop
+   entry point) instead of Proton's built-in one. Without it the plugin will
+   not load.
+5. **Launch through Steam.** Press the green **Play** button in Steam (do
+   not start `Nazi Zombies.exe` directly or from a file manager - the launch
+   option only applies when Steam starts the game). The first launch
+   generates BepInEx's interop assemblies under Proton and takes a while.
+
+On Windows, leave the Launch Options box empty - the override is only for
+Steam for Linux / Proton.
 
 No ICU or class-init workarounds are needed on this path - it runs the same
 Windows code as a normal PC install.
-
-## Install - Linux (native)
-
-Only for the native Linux depot (`Nazi Zombies.x86_64`):
-
-> **5+ players:** the spectator-gate rewrite is patched at Windows build
-> offsets and is skipped on the native Linux binary (the plugin logs a
-> warning). For 5+ player games on Linux, use the **Proton** path above.
-
-1. Close the game.
-2. Extract `NZMorePlayers-client-linux-x64.zip` into the game folder.
-3. Steam launch options:
-
-   ```
-   ./run_bepinex.sh %command%
-   ```
-
-4. If it does not boot, run the bundled fixer from inside the game folder:
-
-   ```bash
-   sh fix-linux.sh
-   ```
-
-   It repairs file permissions / line endings, applies the `Il2CppInterop`
-   class-init fix and re-checks the ICU environment. The same pack is also
-   available separately as `hotfix-linux.zip`.
 
 ## Updating an existing install
 
@@ -182,8 +175,11 @@ older versions are in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
   lobby list is dynamic).
 - The scoreboard clone falls back to sharing a template component if the game's
   row layout changes; that is cosmetic and logs a warning.
-- Native Linux clients can host/join 1-4 player games; 5+ player games need
-  the Windows build (Windows, or Linux via Proton).
+- **Native Linux is not supported at this stage.** Linux players must run the
+  Windows build through Proton (see
+  [Install - Linux (Proton)](#install---linux-proton)); the native-Linux pack
+  has been withdrawn and the spectator-gate rewrite only exists for the
+  Windows binary.
 - Vanilla clients in a 5+ game have no body. 1-4 player games are unaffected.
 - If the game updates, the Phase 1 patcher may need new byte patterns. The
   plugin uses stable method names and in-memory offsets that are verified
@@ -197,20 +193,23 @@ older versions are in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 | Symptom | Fix |
 |---|---|
 | Plugin does not load | `winhttp.dll` must sit next to the game exe; check antivirus quarantine and `BepInEx\LogOutput.log`. |
-| Game does not start at all (Linux native) | Run `sh fix-linux.sh`; if using Proton, switch to the Windows pack + `WINEDLLOVERRIDES`. |
-| 5th player has no body | Check every client logs `v1.2.2` and `spectator gate ... 4 -> 8`. |
+| Plugin does not load under Linux/Proton | Launch Options must be exactly `WINEDLLOVERRIDES="winhttp.dll=n,b" %command%`; start the game with Steam's **Play** button (not the exe); extract the Windows pack next to `Nazi Zombies.exe`. |
+| Game does not start under Proton | *Properties* -> **Compatibility**: force a Proton version; remove leftover native-Linux files (`run_bepinex.sh`, `libdoorstop.so`, `fix-linux.sh`, `BepInEx`, `dotnet`); then Steam -> *Verify integrity of game files*. |
+| 5th player has no body | Check every client logs `v1.2.2` and `spectator gate ... 4 -> 8`. Windows and Proton clients only. |
 | `We have no such PhotonView!` spam | Mixed plugin versions - update everyone to the same version. |
 | Lobby cap still 4 | Host is not running the plugin/patch, or `TotalSlots` is 4. |
 
 Version-specific histories (the 1.2.0 view-ID desync, the 1.2.1 `bbq` NRE
-storm, the 1.2.2 spectator gate, Linux ICU/class-init failures) are documented
-in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+storm, the 1.2.2 spectator gate) are documented in
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
 ## Uninstall
 
-- Plugin: delete `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`,
-  `libdoorstop.so` / `run_bepinex.sh` (Linux), and the `BepInEx` and `dotnet`
-  folders from the game directory.
+- Plugin (Windows, or Linux under Proton): delete `winhttp.dll`,
+  `doorstop_config.ini`, `.doorstop_version`, and the `BepInEx` and `dotnet`
+  folders from the game directory. Also remove any leftovers from the old
+  native-Linux pack if present (`libdoorstop.so`, `run_bepinex.sh`,
+  `fix-linux.sh`).
 - Binary patch: `python patch_player_limit.py --restore`, or Steam -> *Verify
   integrity of game files*.
 
@@ -239,9 +238,9 @@ repository. To build:
    release to GitHub.
 
 `tools\Il2CppInteropPatcher` builds the patched `Il2CppInterop.Runtime.dll`
-used in the packs (adds `il2cpp_class_init` / `il2cpp_runtime_class_init`
-export lookup before the signature scan). It needs `Mono.Cecil.dll` and
-`Mono.Cecil.Rocks.dll` from `BepInEx\core`:
+used in the Windows pack (adds `il2cpp_class_init` /
+`il2cpp_runtime_class_init` export lookup before the signature scan). It
+needs `Mono.Cecil.dll` and `Mono.Cecil.Rocks.dll` from `BepInEx\core`:
 
 ```powershell
 dotnet build .\tools\Il2CppInteropPatcher -c Release -p:CecilDir="C:\Program Files (x86)\Steam\steamapps\common\Nazi Zombies\BepInEx\core"
@@ -254,7 +253,7 @@ plugin/                     BepInEx IL2CPP plugin source
   MorePlayersPlugin.cs      cap override, content extension, spectator gate
   NZMorePlayers.csproj      build (libs/ generated locally)
 tools/
-  build_zips.py             cross-platform zip builder (exec bits, / paths)
+  build_zips.py             pack + update zip builder (forward-slash entries)
   package-release.ps1       build plugin + packs + zips + SHA256SUMS
   publish-release.ps1       create the GitHub release (uses gh)
   setup-libs.ps1            populate plugin/libs from a local install

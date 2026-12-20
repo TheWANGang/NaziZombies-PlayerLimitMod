@@ -13,11 +13,19 @@ the tag matching the version below.
   assigning a spawn, so they never got a body. The plugin now rewrites the two
   `cmp eax, 4` gates in `PUNController` (`OnJoinedRoom` at `0x2B8E99` and
   `ToggleSpectating`/`cnr` at `0x2BDD20`) in memory from `4` to `TotalSlots`
-  at load time. The patch is Windows-build only (also used under Proton);
-  native Linux clients skip it with a warning - use Proton for 5+ games.
+  at load time. The patch targets the Windows build, which is also what Linux
+  players run under Proton.
 - **`NullReferenceException: PUNController+dt.MoveNext`** on the 5th+ client
   (the spectator coroutine unboxing `CustomProperties["SPECTATOR"]` before the
   property was visible). The coroutine can no longer start.
+
+### Changed
+- **Native Linux pack withdrawn.** `NZMorePlayers-client-linux-x64.zip` and
+  `hotfix-linux.zip` are no longer shipped. Linux players use the Windows pack
+  (`NZMorePlayers-client-win-x64.zip`) under **Proton**: force a Proton version
+  in Steam -> *Properties* -> **Compatibility**, extract the Windows pack next
+  to `Nazi Zombies.exe`, set Launch Options to
+  `WINEDLLOVERRIDES="winhttp.dll=n,b" %command%`, and launch through Steam.
 
 ### Notes
 - Release tooling: `tools/package-release.ps1` + `tools/publish-release.ps1`

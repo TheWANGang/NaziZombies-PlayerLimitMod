@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""Build the distributable client packs.
+"""Build the distributable client pack and update zip.
 
 Produces, in ``dist/``:
 
-  NZMorePlayers-client-win-x64.zip     full Windows / Proton pack
-  NZMorePlayers-client-linux-x64.zip   full native-Linux pack
-  hotfix-linux.zip                     native-Linux rescue files
+  NZMorePlayers-client-win-x64.zip     full Windows pack
+                                       (Linux players use this through Proton)
   NZMorePlayers-update-<version>.zip   plugin-only update
-  SHA256SUMS.txt                       checksums for all of the above
+  SHA256SUMS.txt                       checksums for both
 
-Zip entries use forward slashes (Linux-safe), keep executable bits on the
-shell scripts, and preserve file timestamps.
+Zip entries use forward slashes and preserve file timestamps.
 
 Usage:
     python tools/build_zips.py [--version X.Y.Z]
@@ -30,12 +28,8 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(REPO_ROOT, "dist")
 PLUGIN_SOURCE = os.path.join(REPO_ROOT, "plugin", "MorePlayersPlugin.cs")
 
-EXECUTABLE_FILES = {"run_bepinex.sh", "fix-linux.sh"}
-
 PACKS = [
     ("BepInEx-win", "NZMorePlayers-client-win-x64.zip"),
-    ("BepInEx-linux", "NZMorePlayers-client-linux-x64.zip"),
-    ("hotfix-linux", "hotfix-linux.zip"),
 ]
 
 
@@ -64,8 +58,7 @@ def build(folder: str, zip_path: str) -> None:
                 st = os.stat(full)
                 info = zipfile.ZipInfo(arc, date_time=time.localtime(st.st_mtime)[:6])
                 info.compress_type = zipfile.ZIP_DEFLATED
-                mode = 0o755 if name in EXECUTABLE_FILES else 0o644
-                info.external_attr = mode << 16
+                info.external_attr = 0o644 << 16
                 with open(full, "rb") as f:
                     z.writestr(info, f.read())
                 count += 1
@@ -109,12 +102,11 @@ def verify(zip_paths: list[str]) -> None:
             if actual != expected:
                 sys.exit(f"{zp}: NZMorePlayers.dll ({actual[:16]}) does not match "
                          f"the built plugin ({expected[:16]}) - run package-release.ps1")
-            for n in names:
-                if n.endswith("run_bepinex.sh"):
-                    mode = z.getinfo(n).external_attr >> 16
-                    if mode & 0o111 == 0:
-                        sys.exit(f"{zp}: {n} is not executable (mode {mode:o})")
-    print("verified: forward-slash entries, matching plugin dll in every pack, scripts executable")
+            if zp.endswith("client-win-x64.zip"):
+                for required in ("winhttp.dll", "doorstop_config.ini", "BepInEx/core/BepInEx.Core.dll"):
+                    if required not in names:
+                        sys.exit(f"{zp}: missing {required}")
+    print("verified: forward-slash entries, matching plugin dll, Windows pack complete")
 
 
 def write_checksums(paths: list[str]) -> None:
