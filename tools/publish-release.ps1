@@ -59,7 +59,8 @@ if ($changelog -match $pattern) {
     $notes = "See CHANGELOG.md for details."
 }
 $notesFile = Join-Path ([System.IO.Path]::GetTempPath()) "nzmoreplayers-notes-$Version.md"
-Set-Content -Path $notesFile -Value $notes -Encoding UTF8
+# UTF-8 without BOM: Windows PowerShell's Set-Content -Encoding UTF8 adds one.
+[System.IO.File]::WriteAllText($notesFile, $notes, (New-Object System.Text.UTF8Encoding($false)))
 
 $tag = "v$Version"
 if (-not (git -C $root tag --list $tag)) {
