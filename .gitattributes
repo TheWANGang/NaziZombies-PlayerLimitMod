@@ -1,0 +1,14 @@
+* text=auto
+
+*.cs      text diff=csharp
+*.csproj  text
+*.py      text
+*.ps1     text
+*.sh      text eol=lf
+*.md      text
+*.json    text
+
+*.dll     binary
+*.so      binary
+*.zip     binary
+*.bak     binary

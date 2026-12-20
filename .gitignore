@@ -1,0 +1,33 @@
+# Build output
+plugin/bin/
+plugin/obj/
+tools/**/bin/
+tools/**/obj/
+
+# Reference assemblies generated from the game's IL2CPP metadata.
+# These are NOT redistributable - run tools/setup-libs.ps1 after installing
+# BepInEx to regenerate them locally.
+plugin/libs/
+
+# Client packs and release artifacts (built by tools/package-release.ps1)
+dist/
+
+# Local game / tooling leftovers
+*.nzpl.bak
+*.bak
+BepInEx/
+LogOutput.log
+Player.log
+
+# Editors / OS
+.vs/
+.idea/
+*.user
+*.suo
+*.swp
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc

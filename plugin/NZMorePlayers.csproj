@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>NZMorePlayers</AssemblyName>
+    <RootNamespace>NZMorePlayers</RootNamespace>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RestorePackages>false</RestorePackages>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx.Core"><HintPath>libs\BepInEx.Core.dll</HintPath></Reference>
+    <Reference Include="BepInEx.Unity.IL2CPP"><HintPath>libs\BepInEx.Unity.IL2CPP.dll</HintPath></Reference>
+    <Reference Include="0Harmony"><HintPath>libs\0Harmony.dll</HintPath></Reference>
+    <Reference Include="Il2CppInterop.Common"><HintPath>libs\Il2CppInterop.Common.dll</HintPath></Reference>
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>libs\Il2CppInterop.Runtime.dll</HintPath></Reference>
+    <Reference Include="Il2CppInterop.HarmonySupport"><HintPath>libs\Il2CppInterop.HarmonySupport.dll</HintPath></Reference>
+
+    <Reference Include="Assembly-CSharp"><HintPath>libs\Assembly-CSharp.dll</HintPath></Reference>
+    <Reference Include="PhotonRealtime"><HintPath>libs\PhotonRealtime.dll</HintPath></Reference>
+    <Reference Include="PhotonUnityNetworking"><HintPath>libs\PhotonUnityNetworking.dll</HintPath></Reference>
+    <Reference Include="Photon3Unity3D"><HintPath>libs\Photon3Unity3D.dll</HintPath></Reference>
+    <Reference Include="Facepunch.Steamworks.Win64"><HintPath>libs\Facepunch.Steamworks.Win64.dll</HintPath></Reference>
+
+    <Reference Include="UnityEngine"><HintPath>libs\UnityEngine.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>libs\UnityEngine.CoreModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.AnimationModule"><HintPath>libs\UnityEngine.AnimationModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>libs\UnityEngine.IMGUIModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>libs\UnityEngine.TextRenderingModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>libs\UnityEngine.UI.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>libs\UnityEngine.UIModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>libs\UnityEngine.PhysicsModule.dll</HintPath></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>libs\Unity.TextMeshPro.dll</HintPath></Reference>
+
+    <Reference Include="Il2Cppmscorlib"><HintPath>libs\Il2Cppmscorlib.dll</HintPath></Reference>
+    <Reference Include="Il2CppSystem"><HintPath>libs\Il2CppSystem.dll</HintPath></Reference>
+  </ItemGroup>
+
+</Project>
