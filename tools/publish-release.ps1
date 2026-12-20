@@ -67,12 +67,12 @@ if (-not (git -C $root tag --list $tag)) {
     if ($LASTEXITCODE -ne 0) { throw "git tag failed" }
 }
 
-$args = @("release", "create", $tag, "--repo", $Repo, "--title", "v$Version", "--notes-file", $notesFile)
-if ($Draft) { $args += "--draft" }
-$args += $assets
+$ghArgs = @("release", "create", $tag, "--repo", $Repo, "--title", "v$Version", "--notes-file", $notesFile)
+if ($Draft) { $ghArgs += "--draft" }
+$ghArgs += $assets
 
 Write-Host "Creating GitHub release $tag on $Repo ..."
-& $gh.Source @args
+& $gh.Source @ghArgs
 if ($LASTEXITCODE -ne 0) { throw "gh release create failed (exit $LASTEXITCODE)" }
 
 Write-Host ""
