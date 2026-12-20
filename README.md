@@ -9,14 +9,10 @@ The game is Unity 2022.3.62f2 / IL2CPP / Photon PUN 2 with Steam lobbies. The
 and the maps ship exactly four player bodies - this project fixes both layers
 for **5-8 player** games.
 
-> **Playing with 4 or fewer players? That's just the normal game - install
-> nothing.** This mod is only for games with more than 4 players.
-
-> **Status:** vanilla 1-4 player games are untouched and need no mod. 5-8
-> player support works (bodies, view IDs, spawns, colours and scoreboard are
-> extended on every client), but the 1.2.2 spectator-gate fix has not yet been
-> confirmed in a full 5+ player match - test 1.2.2 before relying on it. See
-> [Known limitations](#known-limitations).
+> **Status:** 5-8 player support works (bodies, view IDs, spawns, colours and
+> scoreboard are extended on every client), but the 1.2.2 spectator-gate fix
+> has not yet been confirmed in a full 5+ player match - test 1.2.2 before
+> relying on it. See [Known limitations](#known-limitations).
 >
 > **Linux players:** use **Proton** with the Windows pack - the native Linux
 > mod has been withdrawn. See [Install - Linux (Proton)](#install---linux-proton).
@@ -25,16 +21,13 @@ for **5-8 player** games.
 
 ## What you need
 
-| Players | Host | Everyone else |
-|---|---|---|
-| **1-4** (normal game) | nothing | nothing |
-| **5-8** | plugin (binary patch optional) | **plugin required on every machine** |
+| Who | Needs |
+|---|---|
+| **Host** | plugin (binary patch optional) |
+| **Everyone else** | **plugin required on every machine** |
 
-- Games with 4 or fewer players are the unmodified game - no mod, no patch, no
-  files to change.
-- Extras start above 4 players. Extra bodies exist only on machines running
-  the plugin. A vanilla client in a 5+ game can join the lobby but will have
-  no body at match start.
+- Extra bodies exist only on machines running the plugin. A vanilla client can
+  join the lobby but will have no body at match start.
 - The game must be **closed** while installing or patching.
 - Both Steam (lobby members) and Photon (room `MaxPlayers`) enforce the cap
   server-side from whatever the host creates, so clients never need the binary
@@ -42,7 +35,7 @@ for **5-8 player** games.
 
 ## Download
 
-Only needed for **5+ player** games. From the [latest release](releases/latest):
+From the [latest release](releases/latest):
 
 | Asset | Use it for |
 |---|---|
@@ -56,8 +49,6 @@ Windows pack under Proton. The full pack bundles
 runtime, so there is nothing else to install.
 
 ## Install - Windows
-
-Only needed for **5+ player** games - for 1-4 players do nothing.
 
 1. Close the game.
 2. In Steam: right-click *Nazi Zombies* -> **Manage** -> **Browse local files**.
@@ -77,9 +68,8 @@ The first launch is slow: BepInEx generates its interop assemblies once
 
 ## Install - Linux (Proton)
 
-Only needed for **5+ player** games - for 1-4 players do nothing. Linux
-players must run the game through **Proton** with the **Windows pack**. The
-native-Linux mod is not supported at this stage.
+Linux players must run the game through **Proton** with the **Windows pack**.
+The native-Linux mod is not supported at this stage.
 
 1. **Force Proton for the game.** Close the game, then in Steam:
    *Library* -> right-click *Nazi Zombies* -> **Properties** ->
@@ -134,14 +124,14 @@ reintroduce the extra-body desync fixed in 1.2.0.
 All clients should use the same `TotalSlots`. It must also match the Phase 1
 binary patch limit if you use both.
 
-## Optional: Phase 1 binary patch (host only, 5+ player games)
+## Optional: Phase 1 binary patch (host only)
 
 `patch_player_limit.py` flips the six hardcoded `mov edx, 4` instructions in
 `GameAssembly.dll` that set the Photon room size and Steam lobby size. The
 plugin already overrides these at runtime, so the patch is optional - it is
 useful if you want the lobby cap raised before the plugin loads. It does not
-make 5+ players playable on its own (extra players still have no body without
-the plugin); it is never needed for 1-4 player games.
+make 5+ players playable on its own - extra players still have no body
+without the plugin.
 
 ```text
 python patch_player_limit.py               # patch to 8 (default)
@@ -191,8 +181,7 @@ older versions are in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
   [Install - Linux (Proton)](#install---linux-proton)); the native-Linux pack
   has been withdrawn and the spectator-gate rewrite only exists for the
   Windows binary.
-- 1-4 player games are the normal unmodified game and need nothing installed.
-  In a 5+ game, unmodded clients have no body.
+- Vanilla clients in a 5+ game have no body.
 - If the game updates, the Phase 1 patcher may need new byte patterns. The
   plugin uses stable method names and in-memory offsets that are verified
   against this build; it logs and skips any patch whose bytes do not match.

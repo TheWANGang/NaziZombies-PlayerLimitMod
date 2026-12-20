@@ -37,8 +37,7 @@ namespace NZMorePlayers;
 /// requests ownership (bodies use OwnershipOption.Takeover) and the clone's
 /// PhotonView syncs it like any other body.
 ///
-/// ALL players in a >4 game must run this mod. 1-4 player games work with a
-/// mix of modded/unmodded clients (the plugin does nothing when <= 4 players).
+/// ALL players in a >4 game must run this mod.
 /// </summary>
 [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
 public class MorePlayersPlugin : BasePlugin
